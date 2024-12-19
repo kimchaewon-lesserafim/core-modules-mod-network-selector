@@ -68,12 +68,6 @@ int select_wanmode(amxc_var_t* modes, const char* physical_type, amxc_var_t* ret
     when_null_trace(ret, exit, ERROR, "Cannot copy selected wanmode. Cannot proceed with WAN mode selection.");
     when_null_trace(modes, exit, ERROR, "Passed wan modes is NULL. Cannot proceed with WAN mode selection.");
 
-    amxc_var_new(&curr_mode);
-    if(curr_mode == NULL) {
-        SAH_TRACEZ_ERROR(ME, "Error allocating memory to curr_mode");
-        goto exit;
-    }
-
     curr_mode = amxc_var_get_first(modes);
 
     // Iterating in all the available wan modes
@@ -120,9 +114,6 @@ int select_wanmode(amxc_var_t* modes, const char* physical_type, amxc_var_t* ret
     }
 
 exit:
-    if(curr_mode != NULL) {
-        amxc_var_delete(&curr_mode);
-    }
     return mode_selected;
 }
 
@@ -161,6 +152,7 @@ int detect_network(UNUSED const char* function_name, amxc_var_t* args, UNUSED am
         rv = -1;
         goto exit;
     }
+
 
     // Copy the "modes" argument into all_modes
     rv = amxc_var_copy(all_modes, GET_ARG(args, "modes"));

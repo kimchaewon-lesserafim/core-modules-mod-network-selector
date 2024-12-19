@@ -40,7 +40,14 @@ int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_can_load_module),
         cmocka_unit_test(test_has_functions),
-        cmocka_unit_test(test_detect_network),
+        cmocka_unit_test(test_select_no_modes),
+        cmocka_unit_test(test_select_ethernet_wanmode),
+        cmocka_unit_test(test_select_sfp_wanmode),
+        cmocka_unit_test(test_select_gpon_wanmode),
+        cmocka_unit_test(test_select_sfp_ethernet_wanmode),
+        cmocka_unit_test(test_select_no_wanmode),
+        cmocka_unit_test(test_select_no_sfp),
+        cmocka_unit_test(test_select_no_phy),
         cmocka_unit_test(test_can_close_module),
     };
     return cmocka_run_group_tests(tests, test_setup, test_teardown);

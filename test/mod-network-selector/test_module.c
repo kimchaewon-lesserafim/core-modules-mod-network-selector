@@ -35,6 +35,8 @@
 #include <setjmp.h>
 #include <stdarg.h>
 #include <cmocka.h>
+#include "../common/common_functions.h"
+#include <string.h>
 
 #include <amxc/amxc.h>
 #include <amxc/amxc_macros.h>
@@ -50,18 +52,198 @@
 #define MOD_NAME "target_module"
 #define MOD_PATH "../modules_under_test/" MOD_NAME ".so"
 
-static int sensing_started = 0;
-amxc_var_t* next_mode = NULL;
+int mode_selected = 0;
+char selected_wanmode[32] = {0};
 
-static int network_selector_set_wan_mode(UNUSED const char* function_name,
-                                    amxc_var_t* args,
-                                    UNUSED amxc_var_t* ret) {
-    int result = 0;
-    sensing_started++; // The set mode will also start the sensing
+/*
+ * This test verifies the selection of Ethernet WAN mode.
+ * Expectations:
+ *      * Ethernet mode is correctly selected based on the provided data.
+ *      * The `detect-network` function should return successfully.
+ *      * The selected mode matches the expected value.
+ */
+void test_select_ethernet_wanmode(UNUSED void** state) {
 
+    amxc_var_t* data = NULL;
+    amxc_var_t ret;
+    amxc_var_init(&ret);
+
+
+    data = read_json_from_file("test_data/test_ethernet_wanmode.json");
+    // Execute the detect-network function and check return value
+    assert_int_equal(amxm_execute_function(MOD_NAME, MOD_NETWORK_CTRL, "detect-network", data, &ret), 0);
+    assert_int_equal(strncmp("demo_wanmode", selected_wanmode, sizeof("demo_wanmode")), 0);
+    assert_int_equal(mode_selected, 1);
+    mode_selected = 0;
+
+    amxc_var_clean(&ret);
+    amxc_var_delete(&data);
+}
+
+/*
+ * This test verifies the selection of SFP WAN mode.
+ * Expectations:
+ *      * SFP mode is correctly selected based on the provided data.
+ *      * The `detect-network` function should return successfully.
+ *      * The selected mode matches the expected value.
+ */
+void test_select_sfp_wanmode(UNUSED void** state) {
+
+    amxc_var_t* data = NULL;
+    amxc_var_t ret;
+
+    amxc_var_init(&ret);
+
+    data = read_json_from_file("test_data/test_sfp_wanmode.json");
+    // Execute the detect-network function and check return value
+    assert_int_equal(amxm_execute_function(MOD_NAME, MOD_NETWORK_CTRL, "detect-network", data, &ret), 0);
+    assert_int_equal(strncmp("demo_vlanmode", selected_wanmode, sizeof("demo_vlanmode")), 0);
+    assert_int_equal(mode_selected, 1);
+    mode_selected = 0;
+
+
+    amxc_var_clean(&ret);
+    amxc_var_delete(&data);
+}
+
+/*
+ * This test verifies the selection of SFP or Ethernet WAN mode.
+ * Expectations:
+ *      * Either SFP or Ethernet mode is selected based on the provided data.
+ *      * The `detect-network` function should return successfully.
+ *      * The selected mode matches one of the expected values.
+ */
+void test_select_sfp_ethernet_wanmode(UNUSED void** state) {
+
+    amxc_var_t* data = NULL;
+    amxc_var_t ret;
+    amxc_var_init(&ret);
+
+    data = read_json_from_file("test_data/test_sfp_wanmode_2.json");
+    // Execute the detect-network function and check return value
+    assert_int_equal(amxm_execute_function(MOD_NAME, MOD_NETWORK_CTRL, "detect-network", data, &ret), 0);
+    assert_int_equal(strncmp("demo_vlanmode", selected_wanmode, sizeof("demo_vlanmode")), 0);
+    assert_int_equal(mode_selected, 1);
+    mode_selected = 0;
+
+    amxc_var_clean(&ret);
+    amxc_var_delete(&data);
+}
+
+/*
+ * This test verifies behavior when no WAN mode is available.
+ * Expectations:
+ *      * The `detect-network` function should handle the case where no WAN mode is present gracefully.
+ *      * No mode should be selected as there are no available WAN modes in the input data.
+ */
+void test_select_no_wanmode(UNUSED void** state) {
+
+    amxc_var_t* data = NULL;
+    amxc_var_t ret;
+    amxc_var_init(&ret);
+
+    data = read_json_from_file("test_data/test_no_wanmode.json");
+    assert_int_equal(amxm_execute_function(MOD_NAME, MOD_NETWORK_CTRL, "detect-network", data, &ret), 0);
+    amxc_var_clean(&ret);
+    amxc_var_delete(&data);
+}
+
+/*
+ * This test verifies that the GPON WAN mode is selected correctly.
+ * Expectations:
+ *      * The `detect-network` function should identify and select the GPON WAN mode from the input data.
+ *      * The selected mode should match "demo_vlanmode".
+ *      * The `mode_selected` variable should indicate success by being set to 1.
+ */
+void test_select_gpon_wanmode(UNUSED void** state) {
+
+    amxc_var_t* data = NULL;
+    amxc_var_t ret;
+
+    amxc_var_init(&ret);
+
+    data = read_json_from_file("test_data/test_sfp_wanmode_3.json");
+    // Execute the detect-network function and check return value
+    assert_int_equal(amxm_execute_function(MOD_NAME, MOD_NETWORK_CTRL, "detect-network", data, &ret), 0);
+    assert_int_equal(strncmp("demo_vlanmode", selected_wanmode, sizeof("demo_vlanmode")), 0);
+    assert_int_equal(mode_selected, 1);
+    mode_selected = 0;
+
+    amxc_var_clean(&ret);
+    amxc_var_delete(&data);
+}
+
+/*
+ * This test verifies behavior when no SFP is available.
+ * Expectations:
+ *      * The `detect-network` function should return successfully even if no SFP modes are available.
+ *      * The `mode_selected` variable should remain 0, indicating no mode was selected.
+ */
+void test_select_no_sfp(UNUSED void** state) {
+
+    amxc_var_t* data = NULL;
+    amxc_var_t ret;
+    amxc_var_init(&ret);
+
+    data = read_json_from_file("test_data/test_no_sfp.json");
+    assert_int_equal(amxm_execute_function(MOD_NAME, MOD_NETWORK_CTRL, "detect-network", data, &ret), 0);
+    assert_int_equal(mode_selected, 0);
+    amxc_var_clean(&ret);
+    amxc_var_delete(&data);
+}
+
+/*
+ * This test verifies behavior when no physical interfaces (PHY) are available.
+ * Expectations:
+ *      * The `detect-network` function should complete successfully even if no PHYs are available.
+ *      * The `mode_selected` variable should remain 0, indicating no mode was selected.
+ */
+void test_select_no_phy(UNUSED void** state) {
+
+    amxc_var_t* data = NULL;
+    amxc_var_t ret;
+    amxc_var_init(&ret);
+
+    data = read_json_from_file("test_data/test_no_phy.json");
+    assert_int_equal(amxm_execute_function(MOD_NAME, MOD_NETWORK_CTRL, "detect-network", data, &ret), 0);
+    assert_int_equal(mode_selected, 0);
+
+    amxc_var_clean(&ret);
+    amxc_var_delete(&data);
+}
+
+/*
+ * This test verifies behavior when no modes are provided in the input data.
+ * Expectations:
+ *      * The `detect-network` function should fail gracefully, returning -1 to indicate an error.
+ *      * Proper cleanup should occur without selecting any mode.
+ */
+void test_select_no_modes(UNUSED void** state) {
+
+    amxc_var_t* data = NULL;
+    amxc_var_t ret;
+    amxc_var_init(&ret);
+
+    data = read_json_from_file("test_data/test_no_modes.json");
+    assert_int_equal(amxm_execute_function(MOD_NAME, MOD_NETWORK_CTRL, "detect-network", data, &ret), -1);
+    amxc_var_clean(&ret);
+    amxc_var_delete(&data);
+}
+
+static int network_set_wan_mode(UNUSED const char* function_name,
+                                UNUSED amxc_var_t* args,
+                                UNUSED amxc_var_t* ret) {
     assert_non_null(args);
-    assert_int_equal(amxc_var_compare(next_mode, args, &result), 0);
-    assert_int_equal(result, 0);
+    mode_selected = 0;
+    memset(selected_wanmode, 0, sizeof(selected_wanmode));
+
+    const char* alias = GET_CHAR(args, "Alias");
+
+    if((alias != NULL) && (strlen(alias) > 0 )) {
+        mode_selected = 1;
+        strncpy(selected_wanmode, alias, sizeof(selected_wanmode));
+    }
+
     return 0;
 }
 
@@ -70,9 +252,24 @@ static int register_dummy_core_functions(void) {
     amxm_module_t* mod = NULL;
     assert_non_null(so);
     assert_int_equal(amxm_module_register(&mod, so, MOD_DM_MNGR), 0);
-    assert_int_equal(amxm_module_add_function(mod, "set-wan-mode", network_selector_set_wan_mode), 0);
-
+    assert_int_equal(amxm_module_add_function(mod, "set-wan-mode", network_set_wan_mode), 0);
     return 0;
+}
+
+// Check if the function is present
+void test_has_functions(UNUSED void** state) {
+    assert_true(amxm_has_function(MOD_NAME, MOD_NETWORK_CTRL, "detect-network"));
+}
+
+// Loading the network selector module
+void test_can_load_module(UNUSED void** state) {
+    amxm_shared_object_t* so = NULL;
+    assert_int_equal(amxm_so_open(&so, MOD_NAME, MOD_PATH), 0);
+}
+
+// unloading the network selector module
+void test_can_close_module(UNUSED void** state) {
+    assert_int_equal(amxm_close_all(), 0);
 }
 
 int test_setup(UNUSED void** state) {
@@ -80,31 +277,11 @@ int test_setup(UNUSED void** state) {
 #if defined(SAHTRACES_ENABLED)
     sahTraceOpen("unittest", 0);
     sahTraceSetLevel(500);
-    sahTraceAddZone(500, "mod-autosensing");
+    sahTraceAddZone(500, "mod-network-selector");
 #endif
     return 0;
 }
 
 int test_teardown(UNUSED void** state) {
     return 0;
-}
-
-void test_can_load_module(UNUSED void** state) {
-    amxm_shared_object_t* so = NULL;
-    assert_int_equal(amxm_so_open(&so, MOD_NAME, MOD_PATH), 0);
-}
-
-void test_has_functions(UNUSED void** state) {
-    assert_true(amxm_has_function(MOD_NAME, MOD_NETWORK_CTRL, "detect-network"));
-}
-
-void test_detect_network(UNUSED void** state) {
-    amxc_var_t* data = NULL;
-    amxc_var_t ret;
-
-    amxm_execute_function(MOD_NAME, MOD_NETWORK_CTRL, "detect-network", data, &ret);
-}
-
-void test_can_close_module(UNUSED void** state) {
-    assert_int_equal(amxm_close_all(), 0);
 }

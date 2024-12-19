@@ -38,7 +38,14 @@ int test_teardown(void** state);
 
 void test_can_load_module(void** state);
 void test_has_functions(void** state);
-void test_detect_network(void** state);
+void test_select_no_modes(void** state);
+void test_select_ethernet_wanmode(void** state);
+void test_select_gpon_wanmode(void** state);
+void test_select_sfp_wanmode(void** state);
+void test_select_sfp_ethernet_wanmode(void** state);
+void test_select_no_wanmode(void** state);
+void test_select_no_sfp(void** state);
+void test_select_no_phy(void** state);
 void test_can_close_module(void** state);
 
 #endif // __TEST_MODULE_H__
