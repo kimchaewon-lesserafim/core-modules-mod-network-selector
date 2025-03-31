@@ -1,0 +1,12 @@
+{
+    "modes" : [
+        {
+            "Alias" : "demo_vlanmode",
+            "EnableSensing" : false,
+            "Origin" : "user",
+            "PhysicalType" : "SFP",
+	    "SFPType" : "SFP_AE",
+            "Status" : "Enabled"
+        }
+    ]
+}

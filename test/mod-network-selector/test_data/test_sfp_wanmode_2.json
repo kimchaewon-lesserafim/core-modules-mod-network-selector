@@ -1,0 +1,20 @@
+{
+    "modes" : [
+        {
+            "Alias" : "demo_wanmode",
+            "EnableSensing" : true,
+            "Origin" : "user",
+            "PhysicalType" : "Ethernet",
+	    "SFPType" : "",
+            "Status" : "Enabled"
+        },
+        {
+            "Alias" : "demo_vlanmode",
+            "EnableSensing" : false,
+            "Origin" : "user",
+            "PhysicalType" : "SFP",
+	    "SFPType" : "SFP_AE",
+            "Status" : "Enabled"
+        }
+    ]
+}
