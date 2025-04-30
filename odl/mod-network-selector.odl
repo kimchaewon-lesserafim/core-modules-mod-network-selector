@@ -1,5 +1,5 @@
 %config {
-    %global extension_modules = "mod-network-selector,";
+    %global extension_modules += "mod-network-selector,";
 }
 %populate {
     object WANManager {
