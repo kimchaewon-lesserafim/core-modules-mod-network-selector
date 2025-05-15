@@ -245,7 +245,6 @@ static AMXM_CONSTRUCTOR mod_network_start(void) {
  * @return AMXM_DESTRUCTOR always return 0.
  */
 static AMXM_DESTRUCTOR mod_network_stop(void) {
-    amxm_module_deregister(&mod);
     SAH_TRACEZ_INFO(ME, "Exiting mod-network-selector destructor");
     return 0;
 }
