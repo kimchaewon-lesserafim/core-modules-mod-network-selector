@@ -3,13 +3,14 @@ short_description: "SoC module wan-manager handles selection of different wan mo
 long_description: "This module is used by the wan-manager, handles the network selection to loop over different modes to detect if a mode has SFP present and select the WAN mode. If the SFP is not present, chose the first ethernet WAN mode"
 
 type: module
-category: amx
+category: other
 
 urls:
   opensource: "https://gitlab.com/prpl-foundation/components/core/modules/mod-network-selector"
 
 licenses:
   - name: "BSD-2-Clause-Patent"
+    holder: "AT&T"
 
 configs:
   CONFIG_SAH_MOD_NETWORK_SELECTOR:
